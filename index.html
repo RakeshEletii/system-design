@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Design Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #1e1e2e;
+    --accent1: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --beginner: #10b981;
+    --intermediate: #f59e0b;
+    --advanced: #ef4444;
+    --expert: #7c3aed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header .tag {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent1) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Level legend */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Phase blocks */
+  .phase {
+    margin-bottom: 48px;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .phase:nth-child(1) { animation-delay: 0.1s; }
+  .phase:nth-child(2) { animation-delay: 0.2s; }
+  .phase:nth-child(3) { animation-delay: 0.3s; }
+  .phase:nth-child(4) { animation-delay: 0.4s; }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .phase-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .phase-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .phase-time {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,229,255,0.08);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card.open { border-color: rgba(0,229,255,0.3); }
+  .card.open::before { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .card-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    letter-spacing: 0.05em;
+  }
+
+  /* Expanded detail */
+  .card-detail {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .card.open .card-detail { display: block; }
+
+  .card-detail ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-detail ul li::before {
+    content: '→ ';
+    color: var(--accent1);
+  }
+
+  .card-detail .resources {
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(0,229,255,0.04);
+    border-radius: 6px;
+    border: 1px solid rgba(0,229,255,0.1);
+  }
+
+  .card-detail .resources strong {
+    display: block;
+    color: var(--accent1);
+    margin-bottom: 6px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Colors per phase */
+  .p1 .phase-badge { background: rgba(16,185,129,0.15); color: var(--beginner); }
+  .p1 .card::before { background: var(--beginner); }
+  .p1 .card:hover, .p1 .card.open { border-color: rgba(16,185,129,0.3); box-shadow: 0 8px 32px rgba(16,185,129,0.08); }
+
+  .p2 .phase-badge { background: rgba(245,158,11,0.15); color: var(--intermediate); }
+  .p2 .card::before { background: var(--intermediate); }
+  .p2 .card:hover, .p2 .card.open { border-color: rgba(245,158,11,0.3); box-shadow: 0 8px 32px rgba(245,158,11,0.08); }
+  .p2 .card-detail ul li::before { color: var(--intermediate); }
+  .p2 .card-detail .resources { background: rgba(245,158,11,0.04); border-color: rgba(245,158,11,0.1); }
+  .p2 .card-detail .resources strong { color: var(--intermediate); }
+
+  .p3 .phase-badge { background: rgba(239,68,68,0.15); color: var(--advanced); }
+  .p3 .card::before { background: var(--advanced); }
+  .p3 .card:hover, .p3 .card.open { border-color: rgba(239,68,68,0.3); box-shadow: 0 8px 32px rgba(239,68,68,0.08); }
+  .p3 .card-detail ul li::before { color: var(--advanced); }
+  .p3 .card-detail .resources { background: rgba(239,68,68,0.04); border-color: rgba(239,68,68,0.1); }
+  .p3 .card-detail .resources strong { color: var(--advanced); }
+
+  .p4 .phase-badge { background: rgba(124,58,237,0.15); color: var(--expert); }
+  .p4 .card::before { background: var(--expert); }
+  .p4 .card:hover, .p4 .card.open { border-color: rgba(124,58,237,0.3); box-shadow: 0 8px 32px rgba(124,58,237,0.08); }
+  .p4 .card-detail ul li::before { color: var(--expert); }
+  .p4 .card-detail .resources { background: rgba(124,58,237,0.04); border-color: rgba(124,58,237,0.1); }
+  .p4 .card-detail .resources strong { color: var(--expert); }
+
+  /* Progress tracker */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--beginner), var(--intermediate), var(--advanced), var(--expert));
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  .progress-label {
+    position: fixed;
+    top: 16px; right: 20px;
+    font-size: 11px;
+    color: var(--muted);
+    z-index: 100;
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer note */
+  .footer {
+    text-align: center;
+    margin-top: 64px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .footer strong { color: var(--accent1); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="progress-label" id="progressLabel">0 / 16 topics explored</div>
+
+<div class="container">
+
+  <div class="header">
+    <span class="tag">Zero to Expert</span>
+    <h1>System Design<br>Roadmap</h1>
+    <p>A structured path from absolute beginner to architect-level thinking. Click any card to explore concepts in depth.</p>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--beginner)"></div>Beginner</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--intermediate)"></div>Intermediate</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--advanced)"></div>Advanced</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--expert)"></div>Expert</div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase p1">
+    <div class="phase-header">
+      <div class="phase-badge">Phase 1 · Beginner</div>
+      <div class="phase-title">Foundations</div>
+      <div class="phase-line"></div>
+      <div class="phase-time">Weeks 1–4</div>
+    </div>
+    <div class="cards">
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">What is System Design?</div>
+          <div class="card-icon">🗺️</div>
+        </div>
+        <div class="card-subtitle">Understanding the discipline of designing large-scale software systems.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Architecture</span>
+          <span class="tag-pill">Overview</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>System design = deciding how to structure software so it scales, stays reliable, and is maintainable</li>
+            <li>Involves trade-offs: speed vs cost, consistency vs availability, simplicity vs flexibility</li>
+            <li>Two types of requirements: Functional (what the system does) and Non-functional (how well it performs)</li>
+            <li>Used heavily in engineering interviews at FAANG and mid-large tech companies</li>
+          </ul>
+          <div class="resources"><strong>Start here</strong>Book: "Designing Data-Intensive Applications" — Chapter 1 | YouTube: Gaurav Sen, ByteByteGo</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Client–Server Model</div>
+          <div class="card-icon">🔌</div>
+        </div>
+        <div class="card-subtitle">How computers talk to each other — the bedrock of every system.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Networking</span>
+          <span class="tag-pill">HTTP</span>
+          <span class="tag-pill">TCP/IP</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Client sends a request; server processes and returns a response</li>
+            <li>Protocols: HTTP/HTTPS (web), TCP (reliable), UDP (fast but lossy)</li>
+            <li>DNS: translates domain names to IP addresses</li>
+            <li>REST APIs: the standard way clients and servers communicate today</li>
+            <li>Latency vs Throughput: latency = speed of one request; throughput = total requests per second</li>
+          </ul>
+          <div class="resources"><strong>Practice</strong>Open browser DevTools → Network tab → observe HTTP requests on any website</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Storage Basics: SQL vs NoSQL</div>
+          <div class="card-icon">🗄️</div>
+        </div>
+        <div class="card-subtitle">Choosing the right database is one of the most critical design decisions.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Databases</span>
+          <span class="tag-pill">SQL</span>
+          <span class="tag-pill">NoSQL</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>SQL (relational): structured data, strong consistency, ACID transactions — e.g. PostgreSQL, MySQL</li>
+            <li>NoSQL: flexible schema, horizontal scale — Key-Value (Redis), Document (MongoDB), Column (Cassandra), Graph (Neo4j)</li>
+            <li>ACID: Atomicity, Consistency, Isolation, Durability — guarantees in SQL databases</li>
+            <li>Rule of thumb: relational data with complex queries → SQL; huge scale, flexible schema → NoSQL</li>
+          </ul>
+          <div class="resources"><strong>Hands-on</strong>Spin up a free PostgreSQL + a free MongoDB Atlas cluster and compare how data is stored</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">APIs & Communication</div>
+          <div class="card-icon">📡</div>
+        </div>
+        <div class="card-subtitle">How services expose and consume functionality.</div>
+        <div class="card-tags">
+          <span class="tag-pill">REST</span>
+          <span class="tag-pill">GraphQL</span>
+          <span class="tag-pill">gRPC</span>
+          <span class="tag-pill">WebSockets</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>REST: stateless, uses HTTP verbs (GET/POST/PUT/DELETE), most common</li>
+            <li>GraphQL: client specifies exact data shape it needs — avoids over/under-fetching</li>
+            <li>gRPC: fast binary protocol using Protocol Buffers — best for service-to-service calls</li>
+            <li>WebSockets: persistent bidirectional connection — good for chat, live feeds</li>
+            <li>Webhooks: server pushes data to client when an event happens (reverse of REST)</li>
+          </ul>
+          <div class="resources"><strong>Try it</strong>Use Postman to call a public REST API (e.g. JSONPlaceholder). Then look at GitHub's GraphQL API.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase p2">
+    <div class="phase-header">
+      <div class="phase-badge">Phase 2 · Intermediate</div>
+      <div class="phase-title">Core Building Blocks</div>
+      <div class="phase-line"></div>
+      <div class="phase-time">Weeks 5–10</div>
+    </div>
+    <div class="cards">
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Scalability & Load Balancing</div>
+          <div class="card-icon">⚖️</div>
+        </div>
+        <div class="card-subtitle">Handling millions of users without the system collapsing.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Horizontal Scale</span>
+          <span class="tag-pill">Vertical Scale</span>
+          <span class="tag-pill">Load Balancer</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Vertical scaling: bigger machine (has a ceiling) — Horizontal scaling: more machines (preferred)</li>
+            <li>Load balancers distribute traffic across servers: Round Robin, Least Connections, IP Hash</li>
+            <li>Sticky sessions: user is always routed to same server (needed for stateful apps)</li>
+            <li>Health checks: load balancer removes unhealthy servers automatically</li>
+            <li>Tools: Nginx, HAProxy, AWS ALB/NLB</li>
+          </ul>
+          <div class="resources"><strong>Visualize</strong>Draw a diagram: User → DNS → Load Balancer → 3 App Servers → Database</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Caching</div>
+          <div class="card-icon">⚡</div>
+        </div>
+        <div class="card-subtitle">Store results of expensive operations so you don't recompute them.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Redis</span>
+          <span class="tag-pill">Memcached</span>
+          <span class="tag-pill">CDN</span>
+          <span class="tag-pill">TTL</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Cache hit: data found in cache (fast). Cache miss: not found, must fetch from DB (slow)</li>
+            <li>Cache-aside: app checks cache first, fetches from DB on miss, then populates cache</li>
+            <li>Write-through: write to cache + DB simultaneously (strong consistency, higher latency)</li>
+            <li>TTL (Time To Live): auto-expiry prevents stale data</li>
+            <li>CDN (Content Delivery Network): caches static files at edge nodes near users (Cloudflare, Akamai)</li>
+            <li>Cache invalidation is one of the hardest problems in CS — plan for it early</li>
+          </ul>
+          <div class="resources"><strong>Interview insight</strong>Every design question: ask "what can we cache here?" It's a guaranteed win.</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Databases Deep Dive</div>
+          <div class="card-icon">🧮</div>
+        </div>
+        <div class="card-subtitle">Indexing, replication, sharding — making databases handle real scale.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Indexing</span>
+          <span class="tag-pill">Replication</span>
+          <span class="tag-pill">Sharding</span>
+          <span class="tag-pill">CAP Theorem</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Indexing: pre-sorted pointers that speed up reads — but slow down writes</li>
+            <li>Replication: copy data to multiple nodes → high availability. Leader-follower or multi-leader</li>
+            <li>Sharding: split data across multiple databases (by user ID, geography, hash) — for horizontal scale</li>
+            <li>CAP Theorem: a distributed system can guarantee only 2 of 3: Consistency, Availability, Partition Tolerance</li>
+            <li>Most systems today choose AP (available + partition tolerant) and accept eventual consistency</li>
+          </ul>
+          <div class="resources"><strong>Deep read</strong>"Designing Data-Intensive Applications" Ch. 5–6 (Replication & Partitioning)</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Message Queues & Async Processing</div>
+          <div class="card-icon">📬</div>
+        </div>
+        <div class="card-subtitle">Decouple services and handle traffic spikes gracefully.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Kafka</span>
+          <span class="tag-pill">RabbitMQ</span>
+          <span class="tag-pill">SQS</span>
+          <span class="tag-pill">Event-Driven</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Queue: producer puts message in, consumer processes it independently — decoupling</li>
+            <li>Use case: user uploads a photo → queue → background worker resizes it (not synchronous)</li>
+            <li>Kafka: high-throughput distributed log, good for event streaming at massive scale</li>
+            <li>RabbitMQ: traditional message broker, good for task queues, simpler setup</li>
+            <li>Dead-letter queue (DLQ): failed messages are sent here for inspection / retry</li>
+            <li>At-least-once vs exactly-once delivery: understand the trade-offs for your use case</li>
+          </ul>
+          <div class="resources"><strong>Example</strong>Think: Instagram story upload → message queue → transcoding → CDN upload → notification</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase p3">
+    <div class="phase-header">
+      <div class="phase-badge">Phase 3 · Advanced</div>
+      <div class="phase-title">Distributed Systems</div>
+      <div class="phase-line"></div>
+      <div class="phase-time">Weeks 11–18</div>
+    </div>
+    <div class="cards">
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Microservices Architecture</div>
+          <div class="card-icon">🧩</div>
+        </div>
+        <div class="card-subtitle">Breaking a monolith into independently deployable services.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Microservices</span>
+          <span class="tag-pill">Service Mesh</span>
+          <span class="tag-pill">API Gateway</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Monolith: one deployable unit — simple to start, hard to scale independently</li>
+            <li>Microservices: each service owns one domain (users, payments, orders) — independently deployed</li>
+            <li>API Gateway: single entry point that routes to services, handles auth, rate limiting</li>
+            <li>Service discovery: services find each other dynamically (Consul, Kubernetes DNS)</li>
+            <li>Service mesh: handles inter-service communication, observability (Istio, Linkerd)</li>
+            <li>Cons: distributed systems complexity, network failures, data consistency challenges</li>
+          </ul>
+          <div class="resources"><strong>Case study</strong>Netflix decomposed their monolith into 700+ microservices — read their tech blog</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Consistency Patterns</div>
+          <div class="card-icon">🔄</div>
+        </div>
+        <div class="card-subtitle">How distributed systems agree on the state of data.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Strong Consistency</span>
+          <span class="tag-pill">Eventual Consistency</span>
+          <span class="tag-pill">2PC</span>
+          <span class="tag-pill">Saga</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Strong consistency: all nodes see the same data at the same time — expensive</li>
+            <li>Eventual consistency: nodes converge to the same state eventually — used by DynamoDB, Cassandra</li>
+            <li>Two-Phase Commit (2PC): distributed transaction protocol — safe but slow, single point of failure</li>
+            <li>Saga pattern: chain of local transactions with compensating rollbacks — preferred for microservices</li>
+            <li>CRDT: data structures that automatically merge without conflicts (used in Google Docs, collaborative tools)</li>
+          </ul>
+          <div class="resources"><strong>Key question</strong>For your use case: does the user need to see fresh data immediately, or can it lag by seconds?</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Rate Limiting & Throttling</div>
+          <div class="card-icon">🚦</div>
+        </div>
+        <div class="card-subtitle">Protect your system from abuse and accidental overload.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Token Bucket</span>
+          <span class="tag-pill">Leaky Bucket</span>
+          <span class="tag-pill">Sliding Window</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Rate limiting: restrict how many requests a user/IP can make per time window</li>
+            <li>Token Bucket: tokens added at fixed rate; each request consumes one — allows bursts</li>
+            <li>Leaky Bucket: requests processed at fixed rate regardless of incoming burst — smooth output</li>
+            <li>Fixed Window: count resets every minute — vulnerable to boundary bursts</li>
+            <li>Sliding Window: more accurate, prevents boundary abuse — slightly more complex to implement</li>
+            <li>Implementation: Redis counter + TTL per user key is the standard approach</li>
+          </ul>
+          <div class="resources"><strong>Example</strong>Twitter API: 300 requests/15 min per user. Design this using Redis.</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Observability & Reliability</div>
+          <div class="card-icon">📊</div>
+        </div>
+        <div class="card-subtitle">You can't fix what you can't see. Build for debuggability from day one.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Metrics</span>
+          <span class="tag-pill">Logs</span>
+          <span class="tag-pill">Tracing</span>
+          <span class="tag-pill">SLO/SLA</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>The 3 pillars: Metrics (Prometheus/Datadog), Logs (ELK Stack), Distributed Tracing (Jaeger, Zipkin)</li>
+            <li>SLA: contractual guarantee (99.9% uptime). SLO: internal target. SLI: actual measurement</li>
+            <li>99.9% uptime = ~8.7 hours downtime/year. 99.99% = ~52 minutes/year</li>
+            <li>Circuit Breaker pattern: stop calling a failing service and fail fast instead of cascading failure</li>
+            <li>Chaos Engineering: intentionally break things in production to find weaknesses (Netflix Chaos Monkey)</li>
+          </ul>
+          <div class="resources"><strong>Tools</strong>Prometheus + Grafana (free self-hosted) or Datadog/Honeycomb (paid, enterprise)</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase p4">
+    <div class="phase-header">
+      <div class="phase-badge">Phase 4 · Expert</div>
+      <div class="phase-title">Architect-Level Thinking</div>
+      <div class="phase-line"></div>
+      <div class="phase-time">Weeks 19–30</div>
+    </div>
+    <div class="cards">
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Designing Real Systems</div>
+          <div class="card-icon">🏗️</div>
+        </div>
+        <div class="card-subtitle">End-to-end practice with canonical interview problems.</div>
+        <div class="card-tags">
+          <span class="tag-pill">URL Shortener</span>
+          <span class="tag-pill">Twitter Feed</span>
+          <span class="tag-pill">YouTube</span>
+          <span class="tag-pill">Uber</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>URL Shortener: hashing, redirect, analytics — covers DB, caching, scale estimation</li>
+            <li>Twitter/X Feed: fan-out on write vs read, timeline generation at scale, CDN</li>
+            <li>YouTube: video upload pipeline, transcoding, CDN, recommendation service</li>
+            <li>Uber/Lyft: real-time geolocation, matching algorithm, maps, surge pricing</li>
+            <li>WhatsApp: message delivery guarantees, end-to-end encryption, offline delivery</li>
+            <li>Always start with: requirements → scale estimation → high-level design → deep dive → trade-offs</li>
+          </ul>
+          <div class="resources"><strong>Resource</strong>Grokking the System Design Interview (educative.io) + ByteByteGo newsletter</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Data-Intensive Systems</div>
+          <div class="card-icon">🌊</div>
+        </div>
+        <div class="card-subtitle">Stream processing, batch pipelines, and analytical systems at scale.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Lambda Architecture</span>
+          <span class="tag-pill">Spark</span>
+          <span class="tag-pill">Flink</span>
+          <span class="tag-pill">Data Warehouse</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Batch processing: process large datasets at scheduled intervals (Hadoop MapReduce, Spark)</li>
+            <li>Stream processing: process data in real-time as events arrive (Flink, Kafka Streams, Spark Streaming)</li>
+            <li>Lambda architecture: batch layer + speed layer + serving layer — combines both worlds</li>
+            <li>Data warehouse: optimized for analytical queries (Snowflake, BigQuery, Redshift)</li>
+            <li>Data lakehouse: lake flexibility + warehouse performance (Delta Lake, Apache Iceberg)</li>
+          </ul>
+          <div class="resources"><strong>Relevant to you</strong>Your PySpark + MLflow stack maps directly to this layer — you're already here</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">ML System Design</div>
+          <div class="card-icon">🤖</div>
+        </div>
+        <div class="card-subtitle">Productionizing ML models is a system design problem, not just a modeling one.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Feature Store</span>
+          <span class="tag-pill">Model Serving</span>
+          <span class="tag-pill">MLOps</span>
+          <span class="tag-pill">A/B Testing</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Feature store: centralized repository of features shared across models (Feast, Tecton)</li>
+            <li>Training pipeline: data ingestion → feature engineering → training → evaluation → registry</li>
+            <li>Model serving: real-time inference (FastAPI + Docker) vs batch inference (Spark + scheduled jobs)</li>
+            <li>Shadow mode: run new model in parallel, compare outputs before switching traffic</li>
+            <li>A/B testing: route % of traffic to new model and measure business metrics</li>
+            <li>Data drift + concept drift: monitor input distributions and model performance over time</li>
+          </ul>
+          <div class="resources"><strong>Directly applicable</strong>Your Cigna risk stratification stack (XGBoost + SHAP + MLflow + FastAPI) IS this</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggle(this)">
+        <div class="card-top">
+          <div class="card-title">Security & Cost Architecture</div>
+          <div class="card-icon">🔐</div>
+        </div>
+        <div class="card-subtitle">Senior engineers think about security and cost as first-class concerns.</div>
+        <div class="card-tags">
+          <span class="tag-pill">Zero Trust</span>
+          <span class="tag-pill">OAuth 2.0</span>
+          <span class="tag-pill">Encryption</span>
+          <span class="tag-pill">FinOps</span>
+        </div>
+        <div class="card-detail">
+          <ul>
+            <li>Authentication vs Authorization: AuthN = who you are; AuthZ = what you can do</li>
+            <li>OAuth 2.0 + JWT: industry standard for API authentication and token-based auth</li>
+            <li>Zero Trust: never trust, always verify — even internal traffic is authenticated</li>
+            <li>Encryption at rest + in transit: TLS for transport, AES-256 for stored data</li>
+            <li>FinOps: track cost per request, per service — use spot instances, auto-scaling, reserved capacity</li>
+            <li>At regulated companies (healthcare, finance): data residency, HIPAA/SOC2 compliance shapes architecture</li>
+          </ul>
+          <div class="resources"><strong>Healthcare note</strong>HIPAA compliance at Cigna means PHI handling, audit logs, and access control are architectural constraints</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>How to use this roadmap</strong><br>
+    Work phase by phase. Don't skip ahead. For each concept: read → understand the why → draw a diagram → practice explaining it out loud.<br><br>
+    <strong>Golden rule of system design:</strong> there is no single right answer — only trade-offs. Your job is to identify them and make a reasoned choice.
+  </div>
+
+</div>
+
+<script>
+  const total = 16;
+  let opened = new Set();
+
+  function toggle(card) {
+    card.classList.toggle('open');
+    const id = card.querySelector('.card-title').textContent;
+    if (card.classList.contains('open')) {
+      opened.add(id);
+    } else {
+      opened.delete(id);
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const count = opened.size;
+    const pct = Math.round((count / total) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = count + ' / ' + total + ' topics explored';
+  }
+</script>
+
+</body>
+</html>
